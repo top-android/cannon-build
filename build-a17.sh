@@ -117,7 +117,7 @@ esac
 # 同时删掉已生成的内核镜像逼 ninja 重跑 vmlinux 链接，否则 .version 不会被重写。
 pin_kernel_version() {
     local ko img
-    ko=$(ls -d "$OUT_DIR"/target/product/*/obj/KERNEL_OBJ 2>/dev/null | head -1)
+    ko=$(ls -d "$OUT_DIR"/target/product/*/obj/KERNEL_OBJ 2>/dev/null | head -1 || true)
     [ -n "${ko:-}" ] || { warn "[kernel] 没有 KERNEL_OBJ，跳过 #1 固定"; return 0; }
     if [ "$(cat "$ko/.version" 2>/dev/null)" = "1" ] &&
        grep -q '"#1 ' "$ko/include/generated/compile.h" 2>/dev/null; then

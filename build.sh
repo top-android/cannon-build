@@ -441,9 +441,9 @@ sync_with_guard() {
             if [ -n "$live" ]; then
                 c_ylw "!! 发现正在进行的全量 fetch（无 --depth），立即中断"
                 printf '%s\n' "$live" | while IFS= read -r l; do c_ylw "   $l"; done
-                kill -TERM -- "-$pid" 2>/dev/null
+                kill -TERM -- "-$pid" 2>/dev/null || true
                 sleep 5
-                kill -KILL -- "-$pid" 2>/dev/null
+                kill -KILL -- "-$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 _sync_kill_orphan_git
                 _sync_cleanup_partials
@@ -473,9 +473,9 @@ sync_with_guard() {
             while IFS= read -r l; do
                 [ -n "$l" ] && c_ylw "   退化: ${l#"$ROM_DIR"/}"
             done <<< "$hit"
-            kill -TERM -- "-$pid" 2>/dev/null
+            kill -TERM -- "-$pid" 2>/dev/null || true
             sleep 5
-            kill -KILL -- "-$pid" 2>/dev/null
+            kill -KILL -- "-$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
             printf '%s' "$hit" | _sync_cleanup_degraded
             _sync_kill_orphan_git
@@ -609,7 +609,7 @@ cmd_build() {
 
     export USE_CCACHE=1
     export CCACHE_EXEC="$(command -v ccache || true)"
-    export CCACHE_DIR CCACHE_MAXSIZE=50G
+    export CCACHE_DIR CCACHE_MAXSIZE=30G
     # GOGC 用 Go 默认 100。30 是 27G 内存时代为压低 soong_build 峰值堆设的；
     # 本机 64G，30 只会让 Go runtime 频繁 GC（siso 报 memory stall 500~900ms/s）。
     export GOGC="${GOGC:-100}"
@@ -671,7 +671,7 @@ cmd_module() {
 
     export USE_CCACHE=1
     export CCACHE_EXEC="$(command -v ccache || true)"
-    export CCACHE_DIR CCACHE_MAXSIZE=50G
+    export CCACHE_DIR CCACHE_MAXSIZE=30G
     # GOGC 用 Go 默认 100。30 是 27G 内存时代为压低 soong_build 峰值堆设的；
     # 本机 64G，30 只会让 Go runtime 频繁 GC（siso 报 memory stall 500~900ms/s）。
     export GOGC="${GOGC:-100}"
